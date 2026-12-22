@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function trainer() {
+      return signed() && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['czajkowsska@gmail.com'];
+    }
+    function me(uid) { return signed() && request.auth.uid == uid; }
+
+    // Plan klienta: pisze tylko trener, czyta klient (swój) i trener
+    match /plans/{uid} {
+      allow read: if me(uid) || trainer();
+      allow write: if trainer();
+    }
+    // Ankieta, wyniki, notatki klienta: pisze sam klient, czyta klient i trener
+    match /clients/{uid} {
+      allow read: if me(uid) || trainer();
+      allow create, update: if me(uid);
+      allow delete: if trainer();
+    }
+    // Oceny wpisów diety: pisze klient (swoje), czyta klient i trener
+    match /ratings/{uid} {
+      allow read: if me(uid) || trainer();
+      allow write: if me(uid);
+    }
+    // Prywatne dane klienta (np. odhaczone zakupy)
+    match /data/users/{uid}/{docId} {
+      allow read, write: if me(uid);
+    }
+    // Kontakt, link rezerwacji, miejsca, wpisy diety: czyta każdy zalogowany, pisze trener
+    match /config/{id} { allow read: if signed(); allow write: if trainer(); }
+    match /places/{id} { allow read: if signed(); allow write: if trainer(); }
+    match /diet/{id}   { allow read: if signed(); allow write: if trainer(); }
+    // Terminy: trener dodaje i usuwa; klient może zająć wolny termin albo zwolnić swój
+    match /slots/{id} {
+      allow read: if signed();
+      allow create, delete: if trainer();
+      allow update: if trainer() || (signed()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['by', 'place', 'bookedAt'])
+        && (
+          (resource.data.by == null && request.resource.data.by.uid == request.auth.uid)
+          || (resource.data.by != null && resource.data.by.uid == request.auth.uid && request.resource.data.by == null)
+        ));
+    }
+  }
+}
