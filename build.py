@@ -10,4 +10,5 @@ s=open('app/index.html',encoding='utf-8').read()
 i=s.find('<script>');assert 0<i<s.find('</head>')
 s=s[:i]+'<script src="fb.js"></script>'+s[i:]
 s=s.replace('Rezerwacje działają w aplikacji otwartej w Claude, po zalogowaniu. Tutaj nie ma połączenia ze wspólną bazą terminów.','Rezerwacje działają po zalogowaniu. Tutaj nie ma połączenia ze wspólną bazą terminów.')
+s=s.replace('Prototyp. Plan i wyniki zapisują się w tej przeglądarce, a rezerwacje we wspólnej bazie terminów.','Plan, wyniki i notatki zapisują się na Twoim koncie.')
 open(out+'/index.html','w',encoding='utf-8').write(s);print('built',out)

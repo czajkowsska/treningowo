@@ -117,7 +117,7 @@ let S=load(),role='c',tab='train',selEx=1,wkSel=1,secSel='main';
 setTh(thOfSex(S.survey&&S.survey.sex));
 const tabsOf={c:[['survey','Ankieta'],['train','Trening'],['prog','Progres'],['diet','Dieta'],['kont','Kontakt']],t:[['plan','Plan'],['cal','Kalendarz'],['surv','Ankieta'],['prog','Progres'],['bday','Urodziny'],['diet','Dieta'],['kont','Kontakt']]};
 function setRole(r){if(r=='t'&&DBM&&!OWN)return;role=r;tab=r=='c'?'train':'plan';if(DBM)S=r=='t'?ST:SC;render()}
-let SMSG='';function setTab(t){tab=t;SMSG='';render()}
+let SMSG='',LDERR='';const ldMsg=e=>e&&e.code=='permission-denied'?'Baza danych nie pozwala jeszcze na odczyt (brak uprawnień). Jeśli dopiero uruchamiacie aplikację, opublikujcie reguły w Firebase. W innym razie napisz do trenera.':'Nie udało się wczytać Twoich danych. Sprawdź internet i odśwież stronę.';function setTab(t){tab=t;SMSG='';render()}
 function nWk(){const d=S.survey&&S.survey.days,n=d?(d==='5+'?5:parseInt(d)||3):3;return Math.max(n,...S.plan.map(e=>e.wk||1))}
 function setWk(i){wkSel=i;render()}
 const bySec=(a,b)=>(a.sec=='warm'?0:1)-(b.sec=='warm'?0:1);
@@ -128,7 +128,7 @@ $('.sw').style.display=(DBM?OWN:dbState!='load')?'':'none';$('#cli').innerHTML=c
 $('#tabs').innerHTML=tabsOf[role].map(([k,n])=>`<button class="${tab==k?'on':''}" onclick="setTab('${k}')">${n}</button>`).join('');
 const DT={c:['survey','train','prog'],t:['plan','surv','prog','bday']},needs=DT[role].includes(tab);
 if(needs&&!DBM&&dbState=='load'){$('#main').innerHTML='<div class="card mu">Wczytuję dane…</div>';return}
-if(needs&&DBM&&role=='c'&&!(myPlanOk&&myCliOk)){$('#main').innerHTML='<div class="card mu">Wczytuję Twoje dane…</div>';return}
+if(needs&&DBM&&role=='c'&&!(myPlanOk&&myCliOk)){$('#main').innerHTML=LDERR?`<div class="card err">${esc(LDERR)}</div>`:'<div class="card mu">Wczytuję Twoje dane…</div>';return}
 if(needs&&DBM&&role=='t'&&tab!='bday'&&!CUR){$('#main').innerHTML='';return}
 if(needs&&DBM&&role=='t'&&tab=='plan'&&!planOk){$('#main').innerHTML='<div class="card mu">Wczytuję plan klienta…</div>';return}
 $('#main').innerHTML=(SVERR?`<div class="card err">${esc(SVERR)}</div>`:'')+({c:{survey:vSurveyForm,train:vTrain,prog:vProg,diet:()=>vDiet(0),kont:vKont},t:{plan:vPlan,cal:vCal,surv:vSurveyView,prog:vProg,bday:vBday,diet:()=>vDiet(1),kont:vKontT}})[role][tab]()}
@@ -357,8 +357,8 @@ if(!c||!c.use){dbState='off';render();return}
 try{const[db,u]=await Promise.all([c.use('db'),c.use('user')]);if(!db){dbState='off';render();return}
 DB=db;if(u){ME=await u.id();OWN=!!(await u.isOwner())}
 if(ME){DBM=true;SC=blank();ST=blank();if(!OWN&&role=='t'){role='c';tab='train'}S=role=='t'?ST:SC;render();
-DB.doc('plans/'+ME).onSnapshot(sn=>{if(busyW('plans/'+ME)&&role=='t'&&CUR==ME)return;const d=cleanPlan(sn.exists&&sn.data());SC.plan=d.plan;SC.nid=d.nid;if(sn.exists||!(sn.metadata&&sn.metadata.fromCache))myPlanOk=1;sRe('c')},()=>{myPlanOk=1;sRe('c')});
-DB.doc('clients/'+ME).onSnapshot(sn=>{if(busyW('clients/'+ME)||(sn.metadata&&sn.metadata.hasPendingWrites))return;if(sn.exists){const d=cleanCli(sn.data());SC.survey=d.survey;SC.logs=d.logs;SC.notes=d.notes}if(sn.exists||!(sn.metadata&&sn.metadata.fromCache))myCliOk=1;applyTh(thOfSex(SC.survey&&SC.survey.sex));sRe('c')},()=>{});
+DB.doc('plans/'+ME).onSnapshot(sn=>{if(busyW('plans/'+ME)&&role=='t'&&CUR==ME)return;const d=cleanPlan(sn.exists&&sn.data());SC.plan=d.plan;SC.nid=d.nid;if(sn.exists||!(sn.metadata&&sn.metadata.fromCache))myPlanOk=1;sRe('c')},e=>{LDERR=ldMsg(e);render()});
+DB.doc('clients/'+ME).onSnapshot(sn=>{if(busyW('clients/'+ME)||(sn.metadata&&sn.metadata.hasPendingWrites))return;if(sn.exists){const d=cleanCli(sn.data());SC.survey=d.survey;SC.logs=d.logs;SC.notes=d.notes}if(sn.exists||!(sn.metadata&&sn.metadata.fromCache))myCliOk=1;applyTh(thOfSex(SC.survey&&SC.survey.sex));sRe('c')},e=>{LDERR=ldMsg(e);render()});
 if(OWN)DB.collection('clients').onSnapshot(sn=>{CL=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>cliLbl(a).localeCompare(cliLbl(b),'pl'));if(CL.length&&!CL.some(c=>c.id==CUR))selCli(CL[0].id);else{if(CUR)syncST();sRe('t')}},()=>{})}
 let got=0;const tm=setTimeout(()=>{if(!got){dbState='slow';paint()}},10000);
 DB.collection('slots').onSnapshot(s=>{SL=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){got=1;clearTimeout(tm)}dbState='ok';paint()},()=>{clearTimeout(tm);dbState='err';paint()});
