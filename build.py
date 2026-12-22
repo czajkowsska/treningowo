@@ -11,4 +11,8 @@ i=s.find('<script>');assert 0<i<s.find('</head>')
 s=s[:i]+'<script src="fb.js"></script>'+s[i:]
 s=s.replace('Rezerwacje działają w aplikacji otwartej w Claude, po zalogowaniu. Tutaj nie ma połączenia ze wspólną bazą terminów.','Rezerwacje działają po zalogowaniu. Tutaj nie ma połączenia ze wspólną bazą terminów.')
 s=s.replace('Prototyp. Plan i wyniki zapisują się w tej przeglądarce, a rezerwacje we wspólnej bazie terminów.','Plan, wyniki i notatki zapisują się na Twoim koncie.')
+import shutil,json
+for f in ('icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png'):shutil.copy('app/'+f,out+'/'+f)
+json.dump({"name":"Czajkowska Treningowo","short_name":"Treningowo","start_url":"./","scope":"./","display":"browser","background_color":"#141015","theme_color":"#141015","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},open(f'{out}/manifest.webmanifest','w',encoding='utf-8'),ensure_ascii=False)
+s=s.replace('<script src="fb.js"></script>','<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Treningowo"><script src="fb.js"></script>',1)
 open(out+'/index.html','w',encoding='utf-8').write(s);print('built',out)

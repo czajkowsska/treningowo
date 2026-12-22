@@ -68,7 +68,7 @@ body:has(.tmr:not([hidden])){padding-bottom:170px}
 .nt textarea{margin-top:4px}.cn{margin-top:4px;padding:6px 10px;border-left:2px solid var(--ac);background:var(--bg);border-radius:0 8px 8px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 svg{color:var(--ac)}
 .cli{margin:0 0 12px}.cli label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}.err{border-color:var(--ac);color:var(--tx)}.bdr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.bdr:first-of-type{border-top:0}.bdr .btn{flex:none}
-</style><script src="fb.js"></script><script>
+</style><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Treningowo"><script src="fb.js"></script><script>
 const THEMES={roz:['Róż','#F0619B',0],nie:['Niebieski','#4DA3FF',1],zie:['Zielony','#3DDC97',1],pom:['Pomarańczowy','#FF8A3D',1],sta:['Stal','#C9D1D9',1]};
 function applyTh(k){const t=THEMES[k]||THEMES.roz,r=document.documentElement.style;r.setProperty('--ac',t[1]);r.setProperty('--ok',t[1]);
 const v=t[2]?['#111315','#1a1d20','#24282c','#33383d','#F2F4F5','#9AA3AB']:['#141015','#1d171f','#2a2230','#3a2f3d','#F6F0F3','#A89BA4'];['--bg','--card','--card2','--line','--tx','--mu'].forEach((n,i)=>r.setProperty(n,v[i]));r.setProperty('--on',v[0]);
